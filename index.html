@@ -26,6 +26,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
 .modal{display:none;position:fixed;inset:0;background:#100b10b8;z-index:5;align-items:center;justify-content:center;padding:15px}.box{background:#fffdfb;border-radius:18px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}.box h2{margin-top:0}.form{display:grid;gap:10px}.form input,.form textarea,.form select{width:100%}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.close{float:left;background:#eee}.hidden{display:none!important}.admin-list{display:grid;gap:10px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#fff;border:1px solid #eee;border-radius:12px}.admin-item small{display:block;color:var(--muted);margin-top:5px}
 .notice{background:#fff5e3;border:1px solid #ead3a5;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin:12px 0}
 .status{font-size:13px;line-height:1.8;margin:8px 0;color:#6c5260}.order-card{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}
+.tracking-box{background:#fff;border:1px solid #eadde2;border-radius:16px;padding:18px;margin:20px 0}.tracking-result{margin-top:14px}.tracking-actions{display:flex;gap:8px;flex-wrap:wrap}.tracking-actions button{flex:1}
 #tiamAiFab{position:fixed;left:18px;bottom:18px;z-index:8;border-radius:50px;box-shadow:0 6px 24px #24111b35}#tiamAiPanel{display:none;position:fixed;left:16px;bottom:82px;width:min(360px,calc(100vw - 32px));height: min(520px,70vh);background:#fff;border:1px solid #eadde2;border-radius:18px;box-shadow:0 10px 40px #24111b30;z-index:8;overflow:hidden}#tiamAiPanel.open{display:flex;flex-direction:column}#tiamAiHead{background:#211923;color:#fff;padding:14px;font-weight:bold}#tiamAiMessages{padding:12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}#tiamAiMessages .msg{padding:10px 12px;border-radius:12px;line-height:1.7;font-size:13px;max-width:90%;white-space:pre-wrap}#tiamAiMessages .bot{background:#f7edf1;align-self:flex-start}#tiamAiMessages .user{background:#f0e2c9;align-self:flex-end}#tiamAiForm{display:flex;gap:7px;padding:10px;border-top:1px solid #eee}#tiamAiInput{flex:1;min-width:0}#adminGate{display:none}
 @media(max-width:600px){header{padding:18px 4%}.brand{font-size:22px}.hero{padding:32px 5%}.wrap{padding:22px 4%}.admin-item{align-items:flex-start;flex-direction:column}.row{flex-direction:column}}
 </style>
@@ -36,6 +37,19 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <nav><button class="light" onclick="showCart()">سبد خرید <span id="cartCount">۰</span></button></nav>
 </header>
 <section class="hero"><h1>به دنیای اکسسوری تیام خوش آمدید</h1><p>مدل مورد علاقه‌ات را پیدا کن؛ محصولات را به سبد خرید اضافه کن و سفارش خود را ثبت کن. پرداخت آنلاین نداریم؛ برای هماهنگی با شما تماس می‌گیریم.</p><button class="primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">مشاهده محصولات</button></section>
+<section class="wrap" id="orderTracking">
+ <div class="tracking-box">
+  <h2 style="margin-top:0">پیگیری سفارش‌های من 📦</h2>
+  <p class="status">برای دیدن سفارش، کد سفارش و رمز پیگیری‌ای را وارد کنید که پس از ثبت خرید دریافت کردید.</p>
+  <form id="trackingForm" class="form" onsubmit="trackMyOrder(event)">
+   <input id="trackingOrderId" required placeholder="کد سفارش">
+   <input id="trackingSecret" required placeholder="رمز پیگیری سفارش">
+   <button class="primary" type="submit" id="trackOrderBtn">نمایش سفارش</button>
+  </form>
+  <div id="trackingStatus" class="status"></div>
+  <div id="trackingResult" class="tracking-result"></div>
+ </div>
+</section>
 <main class="wrap" id="products">
  <div class="bar"><div><h2 style="margin:0">محصولات</h2><small style="color:#766d73">تازه‌ترین انتخاب‌ها برای شما</small></div><div class="filters"><input id="search" placeholder="جست‌وجوی محصول..." oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">همه دسته‌ها</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option><option>سایر</option></select></div></div>
  <div class="grid" id="productGrid"><div class="empty">در حال دریافت محصولات...</div></div>
@@ -165,13 +179,75 @@ window.submitOrder=async e=>{
   if(prodErr)throw prodErr;
   const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');return {product_id:p.id,name:p.name,price:Number(p.price),quantity:i.qty}});
   const total=orderItems.reduce((s,i)=>s+i.price*i.quantity,0);
-  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total};
+  const trackingSecret=createTrackingSecret();
+  const trackingHash=await sha256Hex(trackingSecret);
+  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total,tracking_token_hash:trackingHash};
   const {data,error}=await supabase.from('orders').insert(payload).select('id').single();
   if(error)throw error;
-  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش شما با موفقیت ثبت شد. کد سفارش: '+data.id+' . برای هماهنگی با شما تماس می‌گیریم.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
+  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\\nکد سفارش: '+data.id+'\\nرمز پیگیری محرمانه: '+trackingSecret+'\\nاین دو مورد را یادداشت یا ذخیره کنید؛ رمز پیگیری فقط همین یک‌بار نمایش داده می‌شود. برای پیگیری، آن‌ها را در بخش «پیگیری سفارش‌های من» وارد کنید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
  }catch(err){showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+err.message)}
  finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
 };
+function createTrackingSecret(){
+ const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+ return btoa(String.fromCharCode(...bytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
+}
+async function sha256Hex(value){
+ const bytes=new TextEncoder().encode(value);
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+let trackedOrder=null, trackedSecret='';
+window.trackMyOrder=async e=>{
+ e.preventDefault();
+ const id=document.getElementById('trackingOrderId').value.trim();
+ const secret=document.getElementById('trackingSecret').value.trim();
+ const btn=document.getElementById('trackOrderBtn'),out=document.getElementById('trackingResult');
+ btn.disabled=true;showStatus('trackingStatus','در حال بررسی سفارش...');
+ out.innerHTML='';
+ try{
+  const hash=await sha256Hex(secret);
+  const {data,error}=await supabase.rpc('tiam_lookup_order',{p_order_id:id,p_tracking_token_hash:hash});
+  if(error)throw error;
+  if(!data){showStatus('trackingStatus','سفارشی با این کد و رمز پیگیری پیدا نشد. اطلاعات را بررسی کنید.');return}
+  trackedOrder=data;trackedSecret=secret;showStatus('trackingStatus','سفارش شما پیدا شد.');
+  renderTrackedOrder();
+ }catch(err){showStatus('trackingStatus','امکان دریافت سفارش نیست: '+err.message)}
+ finally{btn.disabled=false}
+};
+function renderTrackedOrder(){
+ const o=trackedOrder;if(!o)return;
+ const items=Array.isArray(o.items)?o.items.map(i=>esc(i.name)+' × '+esc(i.quantity)).join('، '):'—';
+ const editable=(o.status||'جدید')==='جدید';
+ document.getElementById('trackingResult').innerHTML=
+  '<div class="order-card"><b>وضعیت سفارش: '+esc(o.status||'جدید')+'</b><br>تاریخ ثبت: '+esc(o.created_at?new Date(o.created_at).toLocaleString('fa-IR'):'—')+'<br>اقلام: '+items+'<br>مبلغ: '+fmt(o.total)+'</div>'+
+  (editable?'<h3>ویرایش اطلاعات تحویل</h3><form id="trackingEditForm" class="form" onsubmit="saveTrackedOrder(event)"><input id="trackName" required value="'+esc(o.customer_name)+'" placeholder="نام و نام خانوادگی"><input id="trackCity" required value="'+esc(o.city)+'" placeholder="شهر"><input id="trackAddress" required value="'+esc(o.address)+'" placeholder="آدرس کامل"><input id="trackPostal" value="'+esc(o.postal_code||'')+'" placeholder="کد پستی"><textarea id="trackNote" rows="2" placeholder="یادداشت">'+esc(o.note||'')+'</textarea><div class="tracking-actions"><button class="primary" type="submit">ذخیره تغییرات</button><button class="pink" type="button" onclick="cancelTrackedOrder()">لغو سفارش</button></div></form>':'<p class="notice">ویرایش یا لغو این سفارش دیگر امکان‌پذیر نیست؛ سفارش وارد مرحله آماده‌سازی شده یا وضعیت آن تغییر کرده است.</p>');
+}
+window.saveTrackedOrder=async e=>{
+ e.preventDefault();const o=trackedOrder;if(!o)return;
+ const {data,error}=await supabase.rpc('tiam_update_order_details',{
+  p_order_id:o.id,p_tracking_token_hash:await sha256Hex(trackedSecret),
+  p_customer_name:document.getElementById('trackName').value.trim(),
+  p_city:document.getElementById('trackCity').value.trim(),
+  p_address:document.getElementById('trackAddress').value.trim(),
+  p_postal_code:document.getElementById('trackPostal').value.trim(),
+  p_note:document.getElementById('trackNote').value.trim()
+ });
+ if(error){showStatus('trackingStatus','ذخیره تغییرات ناموفق بود: '+error.message);return}
+ if(!data){showStatus('trackingStatus','این سفارش قابل ویرایش نیست یا اطلاعات معتبر نیست.');return}
+ showStatus('trackingStatus','اطلاعات تحویل با موفقیت به‌روزرسانی شد.');await refreshTrackedOrder();
+};
+window.cancelTrackedOrder=async()=>{
+ if(!trackedOrder||!confirm('از لغو این سفارش مطمئن هستید؟'))return;
+ const {data,error}=await supabase.rpc('tiam_cancel_order',{p_order_id:trackedOrder.id,p_tracking_token_hash:await sha256Hex(trackedSecret)});
+ if(error){showStatus('trackingStatus','لغو سفارش ناموفق بود: '+error.message);return}
+ if(!data){showStatus('trackingStatus','این سفارش قابل لغو نیست؛ ممکن است وارد مرحله آماده‌سازی شده باشد.');return}
+ showStatus('trackingStatus','سفارش شما لغو شد.');await refreshTrackedOrder();
+};
+async function refreshTrackedOrder(){
+ const {data,error}=await supabase.rpc('tiam_lookup_order',{p_order_id:trackedOrder.id,p_tracking_token_hash:await sha256Hex(trackedSecret)});
+ if(!error&&data){trackedOrder=data;renderTrackedOrder()}
+}
 window.loadOrders=async()=>{
  const el=document.getElementById('adminOrders');el.textContent='در حال دریافت سفارش‌ها...';
  const {data,error}=await supabase.from('orders').select('*').order('created_at',{ascending:false});
