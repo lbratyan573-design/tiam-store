@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اکسسوری تیام | فروشگاه آنلاین</title>
+<style>
+:root{--black:#17131a;--gold:#c8a45d;--pink:#f5dce7;--white:#fffdfb;--muted:#766d73}
+*{box-sizing:border-box}body{margin:0;background:var(--white);color:var(--black);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(115deg,#17131a,#30202d);color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-bottom:3px solid var(--gold)}
+.brand{font-size:26px;font-weight:bold}.brand span{color:var(--gold)}.tag{color:#f4dce7;font-size:13px;margin-top:6px}
+nav{display:flex;gap:10px;flex-wrap:wrap}button,.btn{border:0;border-radius:12px;padding:11px 16px;cursor:pointer;font-weight:bold;font-family:inherit}
+.primary{background:var(--gold);color:#211a1b}.light{background:#fff;color:#261d24}.pink{background:var(--pink);color:#4b2d3b}.outline{background:transparent;color:white;border:1px solid #d6bd8b}
+.hero{padding:42px 5%;background:linear-gradient(120deg,#f8e9ef,#fffaf4 55%,#f2e7d4);text-align:center}
+.hero h1{font-size:clamp(26px,5vw,42px);margin:0 0 12px}.hero p{color:#65545d;line-height:2;margin:0 auto 20px;max-width:650px}
+.wrap{max-width:1150px;margin:auto;padding:28px 5%}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+input,select,textarea{font:inherit;padding:12px;border:1px solid #e3d9dc;border-radius:10px;background:white;max-width:100%}
+#search{min-width:min(100%,260px)}.filters{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{background:white;border:1px solid #eee4e8;border-radius:18px;overflow:hidden;box-shadow:0 5px 18px #24111b0c}
+.photo{height:210px;background:linear-gradient(135deg,#f5dce7,#eee3d2);display:flex;align-items:center;justify-content:center;color:#8a6b79;font-size:46px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}.info{padding:14px}.info h3{margin:0 0 8px}.desc{font-size:13px;color:var(--muted);min-height:36px;line-height:1.7}.price{color:#9a712d;font-weight:bold;margin:12px 0}
+.card-actions{display:flex;gap:8px}.card-actions button{flex:1}
+.empty{text-align:center;padding:45px;color:var(--muted);background:#fff;border-radius:16px}
+footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13px;line-height:2}
+.modal{display:none;position:fixed;inset:0;background:#100b10b8;z-index:5;align-items:center;justify-content:center;padding:15px}.box{background:#fffdfb;border-radius:18px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}.box h2{margin-top:0}.form{display:grid;gap:10px}.form input,.form textarea,.form select{width:100%}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.close{float:left;background:#eee}.hidden{display:none!important}.admin-list{display:grid;gap:10px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#fff;border:1px solid #eee;border-radius:12px}.admin-item small{display:block;color:var(--muted);margin-top:5px}
+.notice{background:#fff5e3;border:1px solid #ead3a5;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin:12px 0}
+.status{font-size:13px;line-height:1.8;margin:8px 0;color:#6c5260}.order-card{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}
+@media(max-width:600px){header{padding:18px 4%}.brand{font-size:22px}.hero{padding:32px 5%}.wrap{padding:22px 4%}.admin-item{align-items:flex-start;flex-direction:column}.row{flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">اکسسوری <span>تیام</span></div><div class="tag">زیبایی در جزئیات است ✨</div></div>
+ <nav><button class="light" onclick="showCart()">سبد خرید <span id="cartCount">۰</span></button><button class="outline" onclick="openAdmin()">مدیریت فروشگاه</button></nav>
+</header>
+<section class="hero"><h1>به دنیای اکسسوری تیام خوش آمدید</h1><p>مدل مورد علاقه‌ات را پیدا کن؛ محصولات را به سبد خرید اضافه کن و سفارش خود را ثبت کن. پرداخت آنلاین نداریم؛ برای هماهنگی با شما تماس می‌گیریم.</p><button class="primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">مشاهده محصولات</button></section>
+<main class="wrap" id="products">
+ <div class="bar"><div><h2 style="margin:0">محصولات</h2><small style="color:#766d73">تازه‌ترین انتخاب‌ها برای شما</small></div><div class="filters"><input id="search" placeholder="جست‌وجوی محصول..." oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">همه دسته‌ها</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option><option>سایر</option></select></div></div>
+ <div class="grid" id="productGrid"><div class="empty">در حال دریافت محصولات...</div></div>
+</main>
+<footer>اکسسوری تیام | برای پرسش و پیگیری سفارش از طریق کانال روبیکا با ما در ارتباط باشید.<br><a style="color:#e9c77f" href="https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE" target="_blank">ورود به کانال روبیکا</a></footer>
+
+<div class="modal" id="adminModal"><div class="box">
+ <button class="close" onclick="hide('adminModal')">بستن ✕</button><h2>پنل مدیریت تیام</h2>
+ <div id="loginPane" class="form"><p>با ایمیل و رمز حساب مدیریتی Supabase وارد شوید.</p><input type="email" id="adminEmail" placeholder="ایمیل مدیر"><input type="password" id="adminPass" placeholder="رمز عبور"><button class="primary" onclick="login()">ورود</button><small id="loginError" style="color:#b22"></small></div>
+ <div id="adminPane" class="hidden">
+  <div class="notice">محصولات و سفارش‌ها در پایگاه داده ذخیره می‌شوند. برای ثبت محصول، نام، قیمت و در صورت تمایل عکس را وارد کنید.</div>
+  <div class="row"><button class="pink" onclick="loadAdminProducts()">مدیریت محصولات</button><button class="pink" onclick="loadOrders()">مشاهده سفارش‌ها</button><button onclick="logout()">خروج مدیر</button></div>
+  <h3>افزودن / ویرایش محصول</h3>
+  <form class="form" id="productForm" onsubmit="saveProduct(event)">
+   <input type="hidden" id="editId"><input id="pname" required placeholder="نام محصول">
+   <div class="row"><input id="pprice" required type="number" min="0" placeholder="قیمت به تومان"><select id="pcat"><option>سایر</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option></select></div>
+   <textarea id="pdesc" rows="2" placeholder="توضیحات کوتاه"></textarea><label>عکس محصول <input id="pimage" type="file" accept="image/*"></label>
+   <button class="primary" type="submit">ذخیره محصول</button><button class="pink" type="button" onclick="resetForm()">پاک کردن فرم</button>
+  </form>
+  <hr><h3>محصولات ثبت‌شده</h3><div id="adminProducts" class="admin-list"></div>
+  <hr><h3>سفارش‌های مشتریان</h3><div id="adminOrders" class="admin-list">برای دیدن سفارش‌ها دکمه «مشاهده سفارش‌ها» را بزنید.</div>
+ </div>
+</div></div>
+
+<div class="modal" id="cartModal"><div class="box">
+ <button class="close" onclick="hide('cartModal')">بستن ✕</button><h2>سبد خرید شما</h2><div id="cartItems"></div><div id="cartTotal" class="price"></div>
+ <hr><h3>اطلاعات تحویل سفارش</h3>
+ <form id="checkoutForm" class="form" onsubmit="submitOrder(event)">
+  <input id="customerName" required placeholder="نام و نام خانوادگی">
+  <input id="customerPhone" required type="tel" placeholder="شماره موبایل">
+  <input id="customerCity" required placeholder="شهر">
+  <input id="customerAddress" required placeholder="آدرس کامل">
+  <input id="customerPostal" placeholder="کد پستی">
+  <textarea id="customerNote" rows="2" placeholder="توضیحات یا یادداشت (اختیاری)"></textarea>
+  <button class="primary" type="submit" id="submitOrderBtn">ثبت سفارش بدون پرداخت آنلاین</button>
+ </form>
+ <p class="notice">بعد از ثبت، سفارش در پنل مدیریت ذخیره می‌شود. هیچ پرداخت اینترنتی انجام نمی‌شود؛ برای هماهنگی با شما تماس می‌گیریم.</p>
+ <div id="checkoutStatus" class="status"></div>
+</div></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// تنظیمات اتصال فروشگاه تیام
+const SUPABASE_URL = 'https://gkhpocfsoekmjkdjrgzi.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_bFa4YoLM8QU_Bg6oGV2hEw_talXHma8';
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const RUBIKA='https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE';
+const fmt=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
+let products=[], cart=JSON.parse(localStorage.getItem('tiam_cart')||'[]'), currentUser=null;
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showStatus(id,msg){document.getElementById(id).textContent=msg}
+function updateCount(){document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0).toLocaleString('fa-IR')}
+function hide(id){document.getElementById(id).style.display='none'}
+window.hide=hide;
+
+async function loadProducts(){
+ const {data,error}=await supabase.from('products').select('*').eq('active',true).order('created_at',{ascending:false});
+ if(error){document.getElementById('productGrid').innerHTML='<div class="empty">دریافت محصولات ناموفق بود: '+esc(error.message)+'</div>';return}
+ products=data||[];renderProducts();
+}
+function renderProducts(){
+ const q=document.getElementById('search').value.trim().toLowerCase(),c=document.getElementById('category').value;
+ const list=products.filter(p=>(!q||((p.name||'')+' '+(p.description||'')).toLowerCase().includes(q))&&(!c||p.category===c));
+ document.getElementById('productGrid').innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'✧'}</div><div class="info"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'')}</div><div class="price">${fmt(p.price)}</div><div class="card-actions"><button class="primary" onclick="addCart('${p.id}')">افزودن به سبد</button></div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">هنوز محصولی ثبت نشده است. 🌸</div>';
+}
+window.renderProducts=renderProducts;
+window.addCart=id=>{const p=products.find(x=>x.id===id);if(!p)return;const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();alert('به سبد خرید اضافه شد.')};
+window.showCart=()=>{
+ document.getElementById('cartItems').innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?`<p>${esc(p.name)} — ${i.qty} عدد — ${fmt((p.price)*i.qty)} <button onclick="removeCart('${i.id}')">حذف</button></p>`:''}).join(''):'سبد خرید خالی است.';
+ const total=cart.reduce((s,i)=>s+((products.find(p=>p.id===i.id)?.price||0)*i.qty),0);
+ document.getElementById('cartTotal').textContent='مجموع: '+fmt(total);showStatus('checkoutStatus','');document.getElementById('cartModal').style.display='flex';
+};
+window.removeCart=id=>{cart=cart.filter(x=>x.id!==id);localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();window.showCart()};
+
+window.openAdmin=async()=>{document.getElementById('adminModal').style.display='flex';document.getElementById('loginError').textContent='';const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;if(currentUser){await showAdmin()}else{document.getElementById('loginPane').classList.remove('hidden');document.getElementById('adminPane').classList.add('hidden')}};
+window.login=async()=>{
+ const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('adminPass').value;
+ const {data,error}=await supabase.auth.signInWithPassword({email,password});
+ if(error){document.getElementById('loginError').textContent='ورود ناموفق بود: '+error.message;return}
+ currentUser=data.user;await showAdmin();
+};
+async function showAdmin(){
+ const {data,error}=await supabase.from('admin_users').select('user_id').eq('user_id',currentUser.id).maybeSingle();
+ if(error||!data){await supabase.auth.signOut();currentUser=null;document.getElementById('loginError').textContent='این حساب دسترسی مدیر فروشگاه ندارد.';document.getElementById('loginPane').classList.remove('hidden');document.getElementById('adminPane').classList.add('hidden');return}
+ document.getElementById('loginPane').classList.add('hidden');document.getElementById('adminPane').classList.remove('hidden');await loadAdminProducts();
+}
+window.logout=async()=>{await supabase.auth.signOut();currentUser=null;document.getElementById('adminPane').classList.add('hidden');document.getElementById('loginPane').classList.remove('hidden')};
+
+window.loadAdminProducts=async()=>{
+ const {data,error}=await supabase.from('products').select('*').order('created_at',{ascending:false});
+ const el=document.getElementById('adminProducts');if(error){el.textContent='خطا در دریافت محصولات: '+error.message;return}
+ el.innerHTML=(data||[]).length?data.map(p=>`<div class="admin-item"><div><b>${esc(p.name)}</b><small>${fmt(p.price)} | ${esc(p.category||'')}</small></div><div><button class="pink" onclick="editProduct('${p.id}')">ویرایش</button> <button onclick="deleteProduct('${p.id}')">حذف</button></div></div>`).join(''):'هنوز محصولی وجود ندارد.';
+};
+window.saveProduct=async e=>{
+ e.preventDefault();const btn=document.querySelector('#productForm button[type="submit"]');btn.disabled=true;btn.textContent='در حال ذخیره...';
+ try{
+  const id=document.getElementById('editId').value,file=document.getElementById('pimage').files[0];
+  let image_url='';
+  if(id){const old=products.find(p=>p.id===id);image_url=old?.image_url||''}
+  if(file){
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=Date.now()+'-'+safeName;
+   const {error:upErr}=await supabase.storage.from('product-images').upload(path,file,{upsert:false});
+   if(upErr)throw upErr;
+   image_url=supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl;
+  }
+  const payload={name:document.getElementById('pname').value.trim(),price:Number(document.getElementById('pprice').value),category:document.getElementById('pcat').value,description:document.getElementById('pdesc').value.trim(),image_url,active:true};
+  const result=id?await supabase.from('products').update(payload).eq('id',id):await supabase.from('products').insert(payload);
+  if(result.error)throw result.error;
+  document.getElementById('productForm').reset();document.getElementById('editId').value='';await loadProducts();await loadAdminProducts();alert('محصول با موفقیت ذخیره شد.');
+ }catch(err){alert('ذخیره محصول انجام نشد: '+err.message)}
+ finally{btn.disabled=false;btn.textContent='ذخیره محصول'}
+};
+window.editProduct=async id=>{const {data:p,error}=await supabase.from('products').select('*').eq('id',id).single();if(error||!p){alert('دریافت محصول برای ویرایش ناموفق بود.');return}document.getElementById('editId').value=p.id;document.getElementById('pname').value=p.name;document.getElementById('pprice').value=p.price;document.getElementById('pcat').value=p.category||'سایر';document.getElementById('pdesc').value=p.description||'';document.getElementById('productForm').scrollIntoView({behavior:'smooth'})};
+window.deleteProduct=async id=>{if(!confirm('این محصول حذف شود؟'))return;const {error}=await supabase.from('products').delete().eq('id',id);if(error){alert('حذف ناموفق بود: '+error.message);return}await loadProducts();await loadAdminProducts()};
+window.resetForm=()=>{document.getElementById('productForm').reset();document.getElementById('editId').value=''};
+
+window.submitOrder=async e=>{
+ e.preventDefault();if(!cart.length){alert('سبد خرید خالی است.');return}
+ const btn=document.getElementById('submitOrderBtn');btn.disabled=true;btn.textContent='در حال ثبت سفارش...';
+ try{
+  const ids=cart.map(i=>i.id);
+  const {data:rows,error:prodErr}=await supabase.from('products').select('id,name,price,active').in('id',ids);
+  if(prodErr)throw prodErr;
+  const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');return {product_id:p.id,name:p.name,price:Number(p.price),quantity:i.qty}});
+  const total=orderItems.reduce((s,i)=>s+i.price*i.quantity,0);
+  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total};
+  const {data,error}=await supabase.from('orders').insert(payload).select('id').single();
+  if(error)throw error;
+  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش شما با موفقیت ثبت شد. کد سفارش: '+data.id+' . برای هماهنگی با شما تماس می‌گیریم.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
+ }catch(err){showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+err.message)}
+ finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
+};
+window.loadOrders=async()=>{
+ const el=document.getElementById('adminOrders');el.textContent='در حال دریافت سفارش‌ها...';
+ const {data,error}=await supabase.from('orders').select('*').order('created_at',{ascending:false});
+ if(error){el.textContent='خطا در دریافت سفارش‌ها: '+error.message;return}
+ el.innerHTML=(data||[]).length?data.map(o=>`<div class="order-card"><b>سفارش: ${esc(o.id)}</b><br>نام: ${esc(o.customer_name)} | موبایل: ${esc(o.phone)}<br>شهر: ${esc(o.city)}<br>آدرس: ${esc(o.address)}<br>کد پستی: ${esc(o.postal_code||'-')}<br>مبلغ: ${fmt(o.total)}<br>وضعیت: ${esc(o.status||'جدید')}<br>اقلام: ${esc((o.items||[]).map(i=>i.name+' × '+i.quantity).join('، '))}<br>یادداشت: ${esc(o.note||'-')}</div>`).join(''):'هنوز سفارشی ثبت نشده است.';
+};
+
+document.getElementById('search').addEventListener('input',renderProducts);
+document.getElementById('category').addEventListener('change',renderProducts);
+supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null});
+loadProducts();updateCount();
+</script>
+</body>
+</html>
