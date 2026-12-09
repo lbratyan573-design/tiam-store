@@ -184,7 +184,7 @@ window.submitOrder=async e=>{
   const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total,tracking_token_hash:trackingHash};
   const {data,error}=await supabase.from('orders').insert(payload).select('id').single();
   if(error)throw error;
-  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\\nکد سفارش: '+data.id+'\\nرمز پیگیری محرمانه: '+trackingSecret+'\\nاین دو مورد را یادداشت یا ذخیره کنید؛ رمز پیگیری فقط همین یک‌بار نمایش داده می‌شود. برای پیگیری، آن‌ها را در بخش «پیگیری سفارش‌های من» وارد کنید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
+  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش: '+data.id+'\nرمز پیگیری محرمانه: '+trackingSecret+'\nاین دو مورد را یادداشت یا ذخیره کنید؛ رمز پیگیری فقط همین یک‌بار نمایش داده می‌شود. برای پیگیری، آن‌ها را در بخش «پیگیری سفارش‌های من» وارد کنید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
  }catch(err){showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+err.message)}
  finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
 };
