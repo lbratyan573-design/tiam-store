@@ -172,18 +172,33 @@ window.resetForm=()=>{document.getElementById('productForm').reset();document.ge
 window.submitOrder=async e=>{
  e.preventDefault();if(!cart.length){alert('سبد خرید خالی است.');return}
  const btn=document.getElementById('submitOrderBtn');btn.disabled=true;btn.textContent='در حال ثبت سفارش...';
+ let orderSaved=false,savedOrderId='';
  try{
   const ids=cart.map(i=>i.id);
   const {data:rows,error:prodErr}=await supabase.from('products').select('id,name,price,active').in('id',ids);
   if(prodErr)throw prodErr;
   const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');return {product_id:p.id,name:p.name,price:Number(p.price),quantity:i.qty}});
-  const total=orderItems.reduce((s,i)=>s+i.price*i.quantity,0);
+  const total=orderItems.reduce((sum,i)=>sum+i.price*i.quantity,0);
   const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total};
   const {data,error}=await supabase.from('orders').insert(payload).select('id').single();
   if(error)throw error;
-  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش شما: '+data.id+'\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
- }catch(err){console.error('TIAM_ORDER_ERROR',err);const detail=[err?.name,err?.message,err?.code,err?.details,err?.hint,err?.stack].filter(Boolean).join('\n');showStatus('checkoutStatus','ثبت سفارش ناموفق بود:\n'+detail.slice(0,900))}
- finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
+  orderSaved=true;savedOrderId=data?.id||'ثبت شد';
+  cart=[];try{localStorage.setItem('tiam_cart','[]')}catch(storageError){console.warn('cart storage:',storageError)}
+  try{updateCount()}catch(uiError){console.warn('cart count:',uiError)}
+  try{document.getElementById('checkoutForm').reset()}catch(uiError){console.warn('form reset:',uiError)}
+  showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\\nکد سفارش شما: '+savedOrderId+'\\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');
+  try{document.getElementById('cartItems').textContent='سفارش ثبت شد.';document.getElementById('cartTotal').textContent=''}catch(uiError){console.warn('cart display:',uiError)}
+ }catch(err){
+  console.error('TIAM_ORDER_ERROR',err);
+  if(orderSaved){
+   cart=[];try{localStorage.setItem('tiam_cart','[]')}catch(_e){}
+   try{updateCount()}catch(_e){}
+   showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\\nکد سفارش شما: '+savedOrderId+'\\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');
+  }else{
+   const detail=[err?.name,err?.message,err?.code,err?.details,err?.hint].filter(Boolean).join(' | ');
+   showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+detail.slice(0,500));
+  }
+ }finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
 };
 let trackedOrder=null;
 window.trackMyOrder=async e=>{
