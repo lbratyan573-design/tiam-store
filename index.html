@@ -182,7 +182,7 @@ window.submitOrder=async e=>{
   const {data,error}=await supabase.from('orders').insert(payload).select('id').single();
   if(error)throw error;
   cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش شما: '+data.id+'\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
- }catch(err){showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+err.message)}
+ }catch(err){console.error('TIAM_ORDER_ERROR',err);const detail=[err?.name,err?.message,err?.code,err?.details,err?.hint,err?.stack].filter(Boolean).join('\n');showStatus('checkoutStatus','ثبت سفارش ناموفق بود:\n'+detail.slice(0,900))}
  finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
 };
 let trackedOrder=null;
