@@ -26,13 +26,14 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
 .modal{display:none;position:fixed;inset:0;background:#100b10b8;z-index:5;align-items:center;justify-content:center;padding:15px}.box{background:#fffdfb;border-radius:18px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}.box h2{margin-top:0}.form{display:grid;gap:10px}.form input,.form textarea,.form select{width:100%}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.close{float:left;background:#eee}.hidden{display:none!important}.admin-list{display:grid;gap:10px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#fff;border:1px solid #eee;border-radius:12px}.admin-item small{display:block;color:var(--muted);margin-top:5px}
 .notice{background:#fff5e3;border:1px solid #ead3a5;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin:12px 0}
 .status{font-size:13px;line-height:1.8;margin:8px 0;color:#6c5260}.order-card{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}
+#tiamAiFab{position:fixed;left:18px;bottom:18px;z-index:8;border-radius:50px;box-shadow:0 6px 24px #24111b35}#tiamAiPanel{display:none;position:fixed;left:16px;bottom:82px;width:min(360px,calc(100vw - 32px));height: min(520px,70vh);background:#fff;border:1px solid #eadde2;border-radius:18px;box-shadow:0 10px 40px #24111b30;z-index:8;overflow:hidden}#tiamAiPanel.open{display:flex;flex-direction:column}#tiamAiHead{background:#211923;color:#fff;padding:14px;font-weight:bold}#tiamAiMessages{padding:12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}#tiamAiMessages .msg{padding:10px 12px;border-radius:12px;line-height:1.7;font-size:13px;max-width:90%;white-space:pre-wrap}#tiamAiMessages .bot{background:#f7edf1;align-self:flex-start}#tiamAiMessages .user{background:#f0e2c9;align-self:flex-end}#tiamAiForm{display:flex;gap:7px;padding:10px;border-top:1px solid #eee}#tiamAiInput{flex:1;min-width:0}#adminGate{display:none}
 @media(max-width:600px){header{padding:18px 4%}.brand{font-size:22px}.hero{padding:32px 5%}.wrap{padding:22px 4%}.admin-item{align-items:flex-start;flex-direction:column}.row{flex-direction:column}}
 </style>
 </head>
 <body>
 <header>
  <div><div class="brand">اکسسوری <span>تیام</span></div><div class="tag">زیبایی در جزئیات است ✨</div></div>
- <nav><button class="light" onclick="showCart()">سبد خرید <span id="cartCount">۰</span></button><button class="outline" onclick="openAdmin()">مدیریت فروشگاه</button></nav>
+ <nav><button class="light" onclick="showCart()">سبد خرید <span id="cartCount">۰</span></button></nav>
 </header>
 <section class="hero"><h1>به دنیای اکسسوری تیام خوش آمدید</h1><p>مدل مورد علاقه‌ات را پیدا کن؛ محصولات را به سبد خرید اضافه کن و سفارش خود را ثبت کن. پرداخت آنلاین نداریم؛ برای هماهنگی با شما تماس می‌گیریم.</p><button class="primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">مشاهده محصولات</button></section>
 <main class="wrap" id="products">
@@ -41,6 +42,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
 </main>
 <footer>اکسسوری تیام | برای پرسش و پیگیری سفارش از طریق کانال روبیکا با ما در ارتباط باشید.<br><a style="color:#e9c77f" href="https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE" target="_blank">ورود به کانال روبیکا</a></footer>
 
+<button id="tiamAiFab" class="primary" onclick="toggleTiamAI()">مشاور هوشمند تیام ✨</button><section id="tiamAiPanel"><div id="tiamAiHead">مشاور هوشمند تیام <button class="close" style="float:left" onclick="toggleTiamAI()">×</button></div><div id="tiamAiMessages"><div class="msg bot">سلام! ❤️ برای انتخاب اکسسوری مناسب، بودجه یا سلیقه‌ات رو بهم بگو.</div></div><form id="tiamAiForm" onsubmit="sendTiamAI(event)"><input id="tiamAiInput" placeholder="مثلاً هدیه تا ۵۰۰ هزار تومان..." required><button class="primary">ارسال</button></form></section>
 <div class="modal" id="adminModal"><div class="box">
  <button class="close" onclick="hide('adminModal')">بستن ✕</button><h2>پنل مدیریت تیام</h2>
  <div id="loginPane" class="form"><p>با ایمیل و رمز حساب مدیریتی Supabase وارد شوید.</p><input type="email" id="adminEmail" placeholder="ایمیل مدیر"><input type="password" id="adminPass" placeholder="رمز عبور"><button class="primary" onclick="login()">ورود</button><small id="loginError" style="color:#b22"></small></div>
@@ -180,6 +182,26 @@ window.loadOrders=async()=>{
 document.getElementById('search').addEventListener('input',renderProducts);
 document.getElementById('category').addEventListener('change',renderProducts);
 supabase.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null});
+window.toggleTiamAI=()=>document.getElementById('tiamAiPanel').classList.toggle('open');
+const aiHistory=[];
+window.sendTiamAI=async e=>{
+ e.preventDefault();
+ const input=document.getElementById('tiamAiInput'),messages=document.getElementById('tiamAiMessages'),question=input.value.trim();
+ if(!question)return;
+ const add=(txt,who)=>{const d=document.createElement('div');d.className='msg '+who;d.textContent=txt;messages.appendChild(d);messages.scrollTop=messages.scrollHeight};
+ add(question,'user');input.value='';
+ const btn=document.querySelector('#tiamAiForm button');btn.disabled=true;
+ try{
+  aiHistory.push({role:'user',content:question});
+  const response=await fetch('https://gkhpocfsoekmjkdjrgzi.supabase.co/functions/v1/tiam-ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:aiHistory.slice(-10)})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||data.message||('خطای '+response.status));
+  const answer=data.answer||'متأسفم، الان نتونستم پاسخ بدم. دوباره امتحان کن.';
+  aiHistory.push({role:'assistant',content:answer});add(answer,'bot');
+ }catch(err){add('ارتباط با مشاور برقرار نشد: '+err.message,'bot')}
+ finally{btn.disabled=false}
+};
+if(new URLSearchParams(location.search).get('admin')==='1')window.openAdmin();
 loadProducts();updateCount();
 </script>
 </body>
