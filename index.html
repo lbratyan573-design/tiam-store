@@ -40,10 +40,9 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
 <section class="wrap" id="orderTracking">
  <div class="tracking-box">
   <h2 style="margin-top:0">پیگیری سفارش‌های من 📦</h2>
-  <p class="status">برای دیدن سفارش، کد سفارش و رمز پیگیری‌ای را وارد کنید که پس از ثبت خرید دریافت کردید.</p>
+  <p class="status">برای دیدن سفارش، فقط کد سفارش را وارد کنید.</p>
   <form id="trackingForm" class="form" onsubmit="trackMyOrder(event)">
    <input id="trackingOrderId" required placeholder="کد سفارش">
-   <input id="trackingSecret" required placeholder="رمز پیگیری سفارش">
    <button class="primary" type="submit" id="trackOrderBtn">نمایش سفارش</button>
   </form>
   <div id="trackingStatus" class="status"></div>
@@ -179,38 +178,25 @@ window.submitOrder=async e=>{
   if(prodErr)throw prodErr;
   const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');return {product_id:p.id,name:p.name,price:Number(p.price),quantity:i.qty}});
   const total=orderItems.reduce((s,i)=>s+i.price*i.quantity,0);
-  const trackingSecret=createTrackingSecret();
-  const trackingHash=await sha256Hex(trackingSecret);
-  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total,tracking_token_hash:trackingHash};
+  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total};
   const {data,error}=await supabase.from('orders').insert(payload).select('id').single();
   if(error)throw error;
-  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش: '+data.id+'\nرمز پیگیری محرمانه: '+trackingSecret+'\nاین دو مورد را یادداشت یا ذخیره کنید؛ رمز پیگیری فقط همین یک‌بار نمایش داده می‌شود. برای پیگیری، آن‌ها را در بخش «پیگیری سفارش‌های من» وارد کنید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
+  cart=[];localStorage.setItem('tiam_cart','[]');updateCount();document.getElementById('checkoutForm').reset();showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش شما: '+data.id+'\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');document.getElementById('cartItems').innerHTML='سفارش ثبت شد.';document.getElementById('cartTotal').textContent='';
  }catch(err){showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+err.message)}
  finally{btn.disabled=false;btn.textContent='ثبت سفارش بدون پرداخت آنلاین'}
 };
-function createTrackingSecret(){
- const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
- return btoa(String.fromCharCode(...bytes)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
-}
-async function sha256Hex(value){
- const bytes=new TextEncoder().encode(value);
- const digest=await crypto.subtle.digest('SHA-256',bytes);
- return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-let trackedOrder=null, trackedSecret='';
+let trackedOrder=null;
 window.trackMyOrder=async e=>{
  e.preventDefault();
  const id=document.getElementById('trackingOrderId').value.trim();
- const secret=document.getElementById('trackingSecret').value.trim();
  const btn=document.getElementById('trackOrderBtn'),out=document.getElementById('trackingResult');
  btn.disabled=true;showStatus('trackingStatus','در حال بررسی سفارش...');
  out.innerHTML='';
  try{
-  const hash=await sha256Hex(secret);
-  const {data,error}=await supabase.rpc('tiam_lookup_order',{p_order_id:id,p_tracking_token_hash:hash});
+  const {data,error}=await supabase.rpc('tiam_lookup_order',{p_order_id:id});
   if(error)throw error;
   if(!data){showStatus('trackingStatus','سفارشی با این کد و رمز پیگیری پیدا نشد. اطلاعات را بررسی کنید.');return}
-  trackedOrder=data;trackedSecret=secret;showStatus('trackingStatus','سفارش شما پیدا شد.');
+  trackedOrder=data;showStatus('trackingStatus','سفارش شما پیدا شد.');
   renderTrackedOrder();
  }catch(err){showStatus('trackingStatus','امکان دریافت سفارش نیست: '+err.message)}
  finally{btn.disabled=false}
@@ -226,7 +212,7 @@ function renderTrackedOrder(){
 window.saveTrackedOrder=async e=>{
  e.preventDefault();const o=trackedOrder;if(!o)return;
  const {data,error}=await supabase.rpc('tiam_update_order_details',{
-  p_order_id:o.id,p_tracking_token_hash:await sha256Hex(trackedSecret),
+  p_order_id:o.id,
   p_customer_name:document.getElementById('trackName').value.trim(),
   p_city:document.getElementById('trackCity').value.trim(),
   p_address:document.getElementById('trackAddress').value.trim(),
@@ -239,13 +225,13 @@ window.saveTrackedOrder=async e=>{
 };
 window.cancelTrackedOrder=async()=>{
  if(!trackedOrder||!confirm('از لغو این سفارش مطمئن هستید؟'))return;
- const {data,error}=await supabase.rpc('tiam_cancel_order',{p_order_id:trackedOrder.id,p_tracking_token_hash:await sha256Hex(trackedSecret)});
+ const {data,error}=await supabase.rpc('tiam_cancel_order',{p_order_id:trackedOrder.id});
  if(error){showStatus('trackingStatus','لغو سفارش ناموفق بود: '+error.message);return}
  if(!data){showStatus('trackingStatus','این سفارش قابل لغو نیست؛ ممکن است وارد مرحله آماده‌سازی شده باشد.');return}
  showStatus('trackingStatus','سفارش شما لغو شد.');await refreshTrackedOrder();
 };
 async function refreshTrackedOrder(){
- const {data,error}=await supabase.rpc('tiam_lookup_order',{p_order_id:trackedOrder.id,p_tracking_token_hash:await sha256Hex(trackedSecret)});
+ const {data,error}=await supabase.rpc('tiam_lookup_order',{p_order_id:trackedOrder.id});
  if(!error&&data){trackedOrder=data;renderTrackedOrder()}
 }
 window.loadOrders=async()=>{
