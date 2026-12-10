@@ -200,7 +200,7 @@ window.submitOrder=async e=>{
   const orderId=crypto.randomUUID();
   const {error}=await supabase.from('orders').insert({...payload,id:orderId});
   if(error)throw error;
-  orderSaved=true;savedOrderId=orderId;
+  orderSaved=true;savedOrderId=orderId;activeCoupon=null;
   cart=[];try{localStorage.setItem('tiam_cart','[]')}catch(storageError){console.warn('cart storage:',storageError)}
   try{updateCount()}catch(uiError){console.warn('cart count:',uiError)}
   try{document.getElementById('checkoutForm').reset()}catch(uiError){console.warn('form reset:',uiError)}
