@@ -112,7 +112,7 @@ window.hide=hide;
 async function loadProducts(){
  const {data,error}=await supabase.from('products').select('*').eq('active',true).order('created_at',{ascending:false});
  if(error){document.getElementById('productGrid').innerHTML='<div class="empty">دریافت محصولات ناموفق بود: '+esc(error.message)+'</div>';return}
- products=data||[];renderProducts();
+ products=data||[];populateColorFilter();renderProducts();renderFeatured();
 }
 function renderProducts(){
  const q=document.getElementById('search').value.trim().toLowerCase(),c=document.getElementById('category').value;
@@ -120,6 +120,16 @@ function renderProducts(){
  document.getElementById('productGrid').innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image_url?`<img src="${esc(p.image_url)}" alt="">`:'✧'}</div><div class="info"><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||'')}</div><div class="price">${fmt(p.price)}</div><div class="card-actions"><button class="primary" onclick="addCart('${p.id}')">افزودن به سبد</button></div></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">هنوز محصولی ثبت نشده است. 🌸</div>';
 }
 window.renderProducts=renderProducts;
+
+function effectivePrice(p){return Number(p.discount_price)>0&&Number(p.discount_price)<Number(p.price)?Number(p.discount_price):Number(p.price)}
+function populateColorFilter(){const el=document.getElementById("colorFilter");if(!el)return;const old=el.value;const colors=[...new Set(products.map(p=>(p.color||"").trim()).filter(Boolean))];el.innerHTML='<option value="">همه رنگ‌ها</option>'+colors.map(c=>'<option>'+esc(c)+'</option>').join("");el.value=old}
+function productCard(p){const sale=effectivePrice(p)<Number(p.price);return '<article class="card"><div class="photo">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="">':'✧')+'</div><div class="info"><div style="display:flex;justify-content:space-between"><h3>'+esc(p.name)+'</h3><button class="heart" data-fav="'+p.id+'">'+(favorites.includes(p.id)?'♥':'♡')+'</button></div><div class="desc">'+esc(p.description||"")+'</div><div class="product-meta">'+esc(p.color||"")+' | '+(Number(p.stock)>0?'موجودی: '+p.stock:'موجود')+'</div><div class="price">'+fmt(effectivePrice(p))+(sale?'<span class="sale-old">'+fmt(p.price)+'</span>':'')+'</div><div class="card-actions"><button class="primary" data-add="'+p.id+'">افزودن به سبد</button><button class="pink" data-detail="'+p.id+'">جزئیات</button></div></div></article>'}
+renderProducts=function(){const q=document.getElementById("search").value.trim().toLowerCase(),c=document.getElementById("category").value,color=document.getElementById("colorFilter").value,min=Number(document.getElementById("minPrice").value||0),max=Number(document.getElementById("maxPrice").value||Infinity),sort=document.getElementById("sortProducts").value;let list=products.filter(p=>(!q||((p.name||"")+" "+(p.description||"")+" "+(p.color||"")).toLowerCase().includes(q))&&(!c||p.category===c)&&(!color||p.color===color)&&effectivePrice(p)>=min&&effectivePrice(p)<=max&&(!favoritesOnly||favorites.includes(p.id)));if(sort==="low")list.sort((a,b)=>effectivePrice(a)-effectivePrice(b));if(sort==="high")list.sort((a,b)=>effectivePrice(b)-effectivePrice(a));document.getElementById("productGrid").innerHTML=list.length?list.map(productCard).join(""):'<div class="empty">محصولی با این فیلتر پیدا نشد.</div>';bindProductButtons()};
+function bindProductButtons(){document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=()=>window.toggleFavorite(b.dataset.fav));document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>window.addCart(b.dataset.add));document.querySelectorAll("[data-detail]").forEach(b=>b.onclick=()=>window.openProduct(b.dataset.detail))}
+window.renderProducts=renderProducts;
+window.toggleFavorite=id=>{favorites=favorites.includes(id)?favorites.filter(x=>x!==id):favorites.concat(id);localStorage.setItem("tiam_favorites",JSON.stringify(favorites));renderProducts();renderFeatured()};
+window.toggleFavorites=()=>{favoritesOnly=!favoritesOnly;document.getElementById("products").scrollIntoView({behavior:"smooth"});renderProducts()};
+function renderFeatured(){const el=document.getElementById("featuredGrid");if(el){el.innerHTML=products.slice(0,4).map(productCard).join("");bindProductButtons()}}
 window.addCart=id=>{const p=products.find(x=>x.id===id);if(!p)return;const item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();alert('به سبد خرید اضافه شد.')};
 window.showCart=()=>{
  document.getElementById('cartItems').innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?`<p>${esc(p.name)} — ${i.qty} عدد — ${fmt((p.price)*i.qty)} <button onclick="removeCart('${i.id}')">حذف</button></p>`:''}).join(''):'سبد خرید خالی است.';
