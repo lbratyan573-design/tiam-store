@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lbratyan573-design.github.io/tiam-store/sitemap.xml
