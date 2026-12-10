@@ -46,6 +46,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
 .store-notice-box{width:min(100%,420px);background:#fff;border-radius:24px;padding:24px;text-align:center;box-shadow:0 20px 70px #0004;color:#29232a}
 .store-notice-title{font-size:22px;font-weight:800;margin:0 0 22px;color:#332637}
 .store-notice-message{font-size:17px;margin:0 0 24px;color:#555}
+.back-button{background:#f2edf0;color:#493b46;border:1px solid #e8dfe4;border-radius:12px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer;margin:0 0 12px}.back-button:hover{background:#eadfe5}
 .store-notice-button{border:0;border-radius:14px;padding:11px 30px;background:#d8b65b;color:#241b0b;font:inherit;font-weight:700;cursor:pointer}
 </style>
 </head>
@@ -60,12 +61,12 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <div class="bar"><div><h2 style="margin:0">همه محصولات</h2><small style="color:#766d73">محصول موردنظرت رو راحت پیدا کن</small></div><div class="filters main-filters"><input id="search" placeholder="جست‌وجو" oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">دسته‌بندی</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option><option>سایر</option></select><select id="sortProducts" onchange="renderProducts()"><option value="new">جدیدترین</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select><select id="colorFilter" onchange="renderProducts()"><option value="">رنگ</option></select><input id="minPrice" type="number" placeholder="از قیمت" oninput="renderProducts()"><input id="maxPrice" type="number" placeholder="تا قیمت" oninput="renderProducts()"><button class="pink" onclick="toggleFavorites()">♡ علاقه‌مندی</button></div></div>
  <div class="grid" id="productGrid"><div class="empty">در حال دریافت محصولات...</div></div>
 </main>
-<details class="wrap tracking-toggle" id="orderTracking"><summary>پیگیری سفارش من 📦</summary><div class="tracking-box"><p class="status">کد سفارش و شماره موبایلی که هنگام خرید وارد کردی را بنویس.</p><form id="trackingForm" class="form" onsubmit="trackMyOrder(event)"><input id="trackingOrderId" required placeholder="کد سفارش"><input id="trackingPhone" required type="tel" placeholder="شماره موبایل"><button class="primary" type="submit" id="trackOrderBtn">نمایش سفارش</button></form><div id="trackingStatus" class="status"></div><div id="trackingResult" class="tracking-result"></div></div></details>
+<details class="wrap tracking-toggle" id="orderTracking"><summary>پیگیری سفارش من 📦</summary><div class="tracking-box"><button type="button" class="back-button" onclick="document.getElementById('orderTracking').open=false;document.getElementById('trackingResult').innerHTML='';showStatus('trackingStatus','')">← بازگشت به فروشگاه</button><p class="status">کد سفارش و شماره موبایلی که هنگام خرید وارد کردی را بنویس.</p><form id="trackingForm" class="form" onsubmit="trackMyOrder(event)"><input id="trackingOrderId" required placeholder="کد سفارش"><input id="trackingPhone" required type="tel" placeholder="شماره موبایل"><button class="primary" type="submit" id="trackOrderBtn">نمایش سفارش</button></form><div id="trackingStatus" class="status"></div><div id="trackingResult" class="tracking-result"></div></div></details>
 <footer>اکسسوری تیام | برای پرسش و پیگیری سفارش از طریق کانال روبیکا با ما در ارتباط باشید.<br><a style="color:#e9c77f" href="https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE" target="_blank">ورود به کانال روبیکا</a></footer>
 
-<button id="tiamAiFab" class="primary" onclick="toggleTiamAI()">مشاور هوشمند تیام ✨</button><section id="tiamAiPanel"><div id="tiamAiHead">مشاور هوشمند تیام <button class="close" style="float:left" onclick="toggleTiamAI()">×</button></div><div id="tiamAiMessages"><div class="msg bot">سلام! ❤️ برای انتخاب اکسسوری مناسب، بودجه یا سلیقه‌ات رو بهم بگو.</div></div><form id="tiamAiForm" onsubmit="sendTiamAI(event)"><input id="tiamAiInput" placeholder="مثلاً هدیه تا ۵۰۰ هزار تومان..." required><button class="primary">ارسال</button></form></section>
+<button id="tiamAiFab" class="primary" onclick="toggleTiamAI()">مشاور هوشمند تیام ✨</button><section id="tiamAiPanel"><div id="tiamAiHead"><button class="back-button" onclick="toggleTiamAI()">بازگشت</button> مشاور هوشمند تیام <button class="close" style="float:left" onclick="toggleTiamAI()">×</button></div><div id="tiamAiMessages"><div class="msg bot">سلام! ❤️ برای انتخاب اکسسوری مناسب، بودجه یا سلیقه‌ات رو بهم بگو.</div></div><form id="tiamAiForm" onsubmit="sendTiamAI(event)"><input id="tiamAiInput" placeholder="مثلاً هدیه تا ۵۰۰ هزار تومان..." required><button class="primary">ارسال</button></form></section>
 <div class="modal" id="adminModal"><div class="box">
- <button class="close" onclick="hide('adminModal')">بستن ✕</button><h2>پنل مدیریت تیام</h2>
+ <button class="back-button" onclick="hide('adminModal')">← بازگشت</button><button class="close" onclick="hide('adminModal')">بستن ✕</button><h2>پنل مدیریت تیام</h2>
  <div id="loginPane" class="form"><p>با ایمیل و رمز حساب مدیریتی Supabase وارد شوید.</p><input type="email" id="adminEmail" placeholder="ایمیل مدیر"><input type="password" id="adminPass" placeholder="رمز عبور"><button class="primary" onclick="login()">ورود</button><small id="loginError" style="color:#b22"></small></div>
  <div id="adminPane" class="hidden">
   <div class="notice">محصولات و سفارش‌ها در پایگاه داده ذخیره می‌شوند. برای ثبت محصول، نام، قیمت و در صورت تمایل عکس را وارد کنید.</div>
@@ -82,9 +83,9 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  </div>
 </div></div>
 
-<div class="modal" id="productModal"><div class="box"><button class="close" onclick="hide(this.closest('.modal').id)">بستن ✕</button><div id="productDetail"></div></div></div>
+<div class="modal" id="productModal"><div class="box"><button class="back-button" onclick="hide('productModal')">← بازگشت به محصولات</button><button class="close" onclick="hide(this.closest('.modal').id)">بستن ✕</button><div id="productDetail"></div></div></div>
 <div class="modal" id="cartModal"><div class="box">
- <button class="close" onclick="hide('cartModal')">بستن ✕</button><h2>سبد خرید شما</h2><div id="cartItems"></div><div id="cartTotal" class="price"></div>
+ <button class="back-button" onclick="hide('cartModal')">← بازگشت به فروشگاه</button><button class="close" onclick="hide('cartModal')">بستن ✕</button><h2>سبد خرید شما</h2><div id="cartItems"></div><div id="cartTotal" class="price"></div>
  <hr><h3>اطلاعات تحویل سفارش</h3>
  <form id="checkoutForm" class="form" onsubmit="submitOrder(event)">
   <div class="row"><input id="couponInput" placeholder="کد تخفیف"><button type="button" class="pink" onclick="applyCoupon()">اعمال کد</button></div><div id="couponStatus" class="status"></div><input id="customerName" required placeholder="نام و نام خانوادگی">
@@ -99,7 +100,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <div id="checkoutStatus" class="status"></div>
 </div></div>
 
-<div id="storeNotice" class="store-notice-backdrop" role="dialog" aria-modal="true" aria-labelledby="storeNoticeTitle"><div class="store-notice-box"><h2 id="storeNoticeTitle" class="store-notice-title">فروشگاه تیام</h2><p id="storeNoticeMessage" class="store-notice-message">به سبد خرید اضافه شد</p><button class="store-notice-button" onclick="closeStoreNotice()">تأیید</button></div></div>
+<div id="storeNotice" class="store-notice-backdrop" role="dialog" aria-modal="true" aria-labelledby="storeNoticeTitle"><div class="store-notice-box"><h2 id="storeNoticeTitle" class="store-notice-title">فروشگاه تیام</h2><p id="storeNoticeMessage" class="store-notice-message">به سبد خرید اضافه شد</p><button class="back-button" onclick="closeStoreNotice()">← بازگشت</button><button class="store-notice-button" onclick="closeStoreNotice()">تأیید</button></div></div>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
