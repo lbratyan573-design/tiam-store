@@ -89,7 +89,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <hr><h3>اطلاعات تحویل سفارش</h3>
  <form id="checkoutForm" class="form" onsubmit="submitOrder(event)">
   <div class="row"><input id="couponInput" placeholder="کد تخفیف"><button type="button" class="pink" onclick="applyCoupon()">اعمال کد</button></div><div id="couponStatus" class="status"></div><input id="customerName" required placeholder="نام و نام خانوادگی">
-  <input id="customerPhone" required type="tel" placeholder="شماره موبایل">
+  <input id="customerPhone" required type="tel" placeholder="شماره موبایل">\n  <label for="customerRubikaId">آیدی گفتگوی روبیکا (برای هماهنگی سفارش)</label>\n  <input id="customerRubikaId" required placeholder="شناسه‌ای که ربات بعد از /start به شما می‌دهد">\n  <small>ابتدا <a href="https://rubika.ir/Tiam_Store_Bot" target="_blank" rel="noopener">ربات تیام</a> را باز کنید و «شروع» را بزنید؛ شناسه گفتگو را کپی و اینجا وارد کنید.</small>
   <input id="customerCity" required placeholder="شهر">
   <input id="customerAddress" required placeholder="آدرس کامل">
   <input id="customerPostal" placeholder="کد پستی">
@@ -202,11 +202,11 @@ window.submitOrder=async e=>{
  let orderSaved=false,savedOrderId='';
  try{
   const ids=cart.map(i=>i.id);
-  const {data:rows,error:prodErr}=await supabase.from('products').select('id,name,price,discount_price,active,stock').in('id',ids);
+  const {data:rows,error:prodErr}=await supabase.from('products').select('id,name,price,discount_price,active,stock,image_url').in('id',ids);
   if(prodErr)throw prodErr;
-  const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');if(p.stock!==null&&p.stock!==undefined&&i.qty>Number(p.stock))throw new Error('موجودی '+p.name+' کافی نیست.');return {product_id:p.id,name:p.name,price:Number(p.discount_price)>0&&Number(p.discount_price)<Number(p.price)?Number(p.discount_price):Number(p.price),quantity:i.qty}});
+  const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');if(p.stock!==null&&p.stock!==undefined&&i.qty>Number(p.stock))throw new Error('موجودی '+p.name+' کافی نیست.');return {product_id:p.id,name:p.name,price:Number(p.discount_price)>0&&Number(p.discount_price)<Number(p.price)?Number(p.discount_price):Number(p.price),quantity:i.qty,image_url:p.image_url||null}});
   const subtotal=orderItems.reduce((sum,i)=>sum+i.price*i.quantity,0);const discount=activeCoupon?(activeCoupon.discount_type==='percent'?subtotal*Number(activeCoupon.discount_value)/100:Math.min(subtotal,Number(activeCoupon.discount_value))):0;const total=Math.max(0,subtotal-discount);
-  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total,coupon_code:activeCoupon?.code||null,discount_amount:discount};
+  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),rubika_chat_id:document.getElementById('customerRubikaId').value.trim(),items:orderItems,total:total,coupon_code:activeCoupon?.code||null,discount_amount:discount};
   const orderId=crypto.randomUUID();
   const {error}=await supabase.from('orders').insert({...payload,id:orderId});
   if(error)throw error;
