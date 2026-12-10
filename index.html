@@ -71,7 +71,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <div id="adminPane" class="hidden">
   <div class="notice">محصولات و سفارش‌ها در پایگاه داده ذخیره می‌شوند. برای ثبت محصول، نام، قیمت و در صورت تمایل عکس را وارد کنید.</div>
   <div class="row"><button class="pink" onclick="loadAdminProducts()">مدیریت محصولات</button><button class="pink" onclick="loadOrders()">مشاهده سفارش‌ها</button><button onclick="logout()">خروج مدیر</button></div>
-  <h3>آمار فروشگاه 📊</h3><div id="adminStats" class="notice">برای مشاهده آمار، سفارش‌ها را بارگذاری کنید.</div><div class="row"><button class="pink" onclick="loadCoupons()">مدیریت کدهای تخفیف</button><button class="pink" onclick="loadAdminReviews()">مدیریت نظرات</button></div><div id="adminCoupons" class="admin-list"></div><div id="adminReviews" class="admin-list"></div><h3>افزودن / ویرایش محصول</h3>
+  <h3>آمار فروشگاه 📊</h3><div id="adminStats" class="notice">برای مشاهده آمار، سفارش‌ها را بارگذاری کنید.</div><div class="row"><button class="pink" onclick="loadAdminReviews()">مدیریت نظرات</button></div><div id="adminReviews" class="admin-list"></div><h3>افزودن / ویرایش محصول</h3>
   <form class="form" id="productForm" onsubmit="saveProduct(event)">
    <input type="hidden" id="editId"><input id="pname" required placeholder="نام محصول">
    <div class="row"><input id="pprice" required type="number" min="0" placeholder="قیمت به تومان"><input id="pdiscount" type="number" min="0" placeholder="قیمت با تخفیف (اختیاری)"><select id="pcat"><option>سایر</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option></select></div>
@@ -88,7 +88,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <button class="back-button" onclick="hide('cartModal')">← بازگشت به فروشگاه</button><button class="close" onclick="hide('cartModal')">بستن ✕</button><h2>سبد خرید شما</h2><div id="cartItems"></div><div id="cartTotal" class="price"></div>
  <hr><h3>اطلاعات تحویل سفارش</h3>
  <form id="checkoutForm" class="form" onsubmit="submitOrder(event)">
-  <div class="row"><input id="couponInput" placeholder="کد تخفیف"><button type="button" class="pink" onclick="applyCoupon()">اعمال کد</button></div><div id="couponStatus" class="status"></div><input id="customerName" required placeholder="نام و نام خانوادگی">
+  <input id="customerName" required placeholder="نام و نام خانوادگی">
   <input id="customerPhone" required type="tel" placeholder="شماره موبایل">
   <input id="customerCity" required placeholder="شهر">
   <input id="customerAddress" required placeholder="آدرس کامل">
@@ -112,7 +112,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const RUBIKA='https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE';
 const fmt=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
 function readLocalArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch{return[]}}
-let products=[], cart=readLocalArray('tiam_cart'), currentUser=null, favorites=readLocalArray('tiam_favorites'), favoritesOnly=false, activeCoupon=null, editingImageUrl='', editingPriceLabel=null, editingOriginalPrice=null;
+let products=[], cart=readLocalArray('tiam_cart'), currentUser=null, favorites=readLocalArray('tiam_favorites'), favoritesOnly=false, editingImageUrl='', editingPriceLabel=null, editingOriginalPrice=null;
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showStatus(id,msg){document.getElementById(id).textContent=msg}
@@ -148,13 +148,13 @@ window.submitReview=async e=>{e.preventDefault();const {error}=await supabase.fr
 
 function renderFeatured(){const el=document.getElementById("featuredGrid");if(el){el.innerHTML=products.slice(0,4).map(productCard).join("");bindProductButtons()}}
 window.closeStoreNotice=()=>document.getElementById('storeNotice')?.classList.remove('show');window.showStoreNotice=message=>{document.getElementById('storeNoticeMessage').textContent=message;document.getElementById('storeNotice').classList.add('show')};document.getElementById('storeNotice').addEventListener('click',e=>{if(e.target.id==='storeNotice')window.closeStoreNotice()});
-window.addCart=id=>{activeCoupon=null;const p=products.find(x=>x.id===id);if(!p)return;const item=cart.find(x=>x.id===id);if(p.stock!==null&&p.stock!==undefined&&((Number(p.stock)<=0)||((item?.qty||0)>=Number(p.stock)))){alert('موجودی این محصول کافی نیست.');return}if(item)item.qty++;else cart.push({id,qty:1});localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();showStoreNotice('به سبد خرید اضافه شد')};
+window.addCart=id=>{const p=products.find(x=>x.id===id);if(!p)return;const item=cart.find(x=>x.id===id);if(p.stock!==null&&p.stock!==undefined&&((Number(p.stock)<=0)||((item?.qty||0)>=Number(p.stock)))){alert('موجودی این محصول کافی نیست.');return}if(item)item.qty++;else cart.push({id,qty:1});localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();showStoreNotice('به سبد خرید اضافه شد')};
 window.showCart=()=>{
  document.getElementById('cartItems').innerHTML=cart.length?cart.map(i=>{const p=products.find(x=>x.id===i.id);return p?`<p>${esc(p.name)} — ${i.qty} عدد — ${fmt(effectivePrice(p)*i.qty)} <button onclick="removeCart('${i.id}')">حذف</button></p>`:''}).join(''):'سبد خرید خالی است.';
  const total=cart.reduce((s,i)=>s+((effectivePrice(products.find(p=>p.id===i.id)||{price:0}))*i.qty),0);
- const discount=activeCoupon?(activeCoupon.discount_type==='percent'?total*Number(activeCoupon.discount_value)/100:Math.min(total,Number(activeCoupon.discount_value))):0;document.getElementById('cartTotal').textContent='مجموع: '+fmt(total-discount)+(discount?' | تخفیف: '+fmt(discount):'');showStatus('checkoutStatus','');document.getElementById('cartModal').style.display='flex';
+ document.getElementById('cartTotal').textContent='مجموع: '+fmt(total);showStatus('checkoutStatus','');document.getElementById('cartModal').style.display='flex';
 };
-window.removeCart=id=>{activeCoupon=null;cart=cart.filter(x=>x.id!==id);localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();window.showCart()};
+window.removeCart=id=>{cart=cart.filter(x=>x.id!==id);localStorage.setItem('tiam_cart',JSON.stringify(cart));updateCount();window.showCart()};
 
 window.openAdmin=async()=>{document.getElementById('adminModal').style.display='flex';document.getElementById('loginError').textContent='';const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;if(currentUser){await showAdmin()}else{document.getElementById('loginPane').classList.remove('hidden');document.getElementById('adminPane').classList.add('hidden')}};
 window.login=async()=>{
@@ -207,12 +207,12 @@ window.submitOrder=async e=>{
   const {data:rows,error:prodErr}=await supabase.from('products').select('id,name,price,discount_price,active,stock,image_url').in('id',ids);
   if(prodErr)throw prodErr;
   const orderItems=cart.map(i=>{const p=rows.find(x=>x.id===i.id);if(!p||!p.active)throw new Error('یکی از محصولات دیگر موجود یا فعال نیست. سبد خرید را تازه‌سازی کنید.');if(p.stock!==null&&p.stock!==undefined&&i.qty>Number(p.stock))throw new Error('موجودی '+p.name+' کافی نیست.');return {product_id:p.id,name:p.name,price:Number(p.discount_price)>0&&Number(p.discount_price)<Number(p.price)?Number(p.discount_price):Number(p.price),quantity:i.qty,image_url:p.image_url||null}});
-  const subtotal=orderItems.reduce((sum,i)=>sum+i.price*i.quantity,0);const discount=activeCoupon?(activeCoupon.discount_type==='percent'?subtotal*Number(activeCoupon.discount_value)/100:Math.min(subtotal,Number(activeCoupon.discount_value))):0;const total=Math.max(0,subtotal-discount);
-  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total,coupon_code:activeCoupon?.code||null,discount_amount:discount};
+  const total=orderItems.reduce((sum,i)=>sum+i.price*i.quantity,0);
+  const payload={customer_name:document.getElementById('customerName').value.trim(),phone:document.getElementById('customerPhone').value.trim(),city:document.getElementById('customerCity').value.trim(),address:document.getElementById('customerAddress').value.trim(),postal_code:document.getElementById('customerPostal').value.trim(),note:document.getElementById('customerNote').value.trim(),items:orderItems,total:total};
   const orderId=crypto.randomUUID();
   const {error}=await supabase.from('orders').insert({...payload,id:orderId});
   if(error)throw error;
-  orderSaved=true;savedOrderId=orderId;activeCoupon=null;
+  orderSaved=true;savedOrderId=orderId;
   cart=[];try{localStorage.setItem('tiam_cart','[]')}catch(storageError){console.warn('cart storage:',storageError)}
   try{updateCount()}catch(uiError){console.warn('cart count:',uiError)}
   try{document.getElementById('checkoutForm').reset()}catch(uiError){console.warn('form reset:',uiError)}
