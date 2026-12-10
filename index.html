@@ -111,7 +111,8 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const RUBIKA='https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE';
 const fmt=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
-let products=[], cart=JSON.parse(localStorage.getItem('tiam_cart')||'[]'), currentUser=null, favorites=JSON.parse(localStorage.getItem('tiam_favorites')||'[]'), favoritesOnly=false, activeCoupon=null;
+function readLocalArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch{return[]}}
+let products=[], cart=readLocalArray('tiam_cart'), currentUser=null, favorites=readLocalArray('tiam_favorites'), favoritesOnly=false, activeCoupon=null, editingImageUrl='';
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showStatus(id,msg){document.getElementById(id).textContent=msg}
@@ -178,7 +179,7 @@ window.saveProduct=async e=>{
  try{
   const id=document.getElementById('editId').value,file=document.getElementById('pimage').files[0];
   let image_url='';
-  if(id){const old=products.find(p=>p.id===id);image_url=old?.image_url||''}
+  if(id){image_url=editingImageUrl||''}
   if(file){
    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),path=Date.now()+'-'+safeName;
    const {error:upErr}=await supabase.storage.from('product-images').upload(path,file,{upsert:false});
@@ -188,13 +189,13 @@ window.saveProduct=async e=>{
   const payload={name:document.getElementById('pname').value.trim(),price:Number(document.getElementById('pprice').value),category:document.getElementById('pcat').value,description:document.getElementById('pdesc').value.trim(),image_url,active:true,discount_price:Number(document.getElementById('pdiscount').value)||null,color:document.getElementById('pcolor').value.trim(),stock:document.getElementById('pstock').value===''?null:Math.max(0,Number(document.getElementById('pstock').value)||0)};
   const result=id?await supabase.from('products').update(payload).eq('id',id):await supabase.from('products').insert(payload);
   if(result.error)throw result.error;
-  document.getElementById('productForm').reset();document.getElementById('editId').value='';await loadProducts();await loadAdminProducts();alert('محصول با موفقیت ذخیره شد.');
+  document.getElementById('productForm').reset();document.getElementById('editId').value='';editingImageUrl='';await loadProducts();await loadAdminProducts();alert('محصول با موفقیت ذخیره شد.');
  }catch(err){alert('ذخیره محصول انجام نشد: '+err.message)}
  finally{btn.disabled=false;btn.textContent='ذخیره محصول'}
 };
-window.editProduct=async id=>{const {data:p,error}=await supabase.from('products').select('*').eq('id',id).single();if(error||!p){alert('دریافت محصول برای ویرایش ناموفق بود.');return}document.getElementById('editId').value=p.id;document.getElementById('pname').value=p.name;document.getElementById('pprice').value=p.price;document.getElementById('pcat').value=p.category||'سایر';document.getElementById('pdesc').value=p.description||'';document.getElementById('pdiscount').value=p.discount_price||'';document.getElementById('pcolor').value=p.color||'';document.getElementById('pstock').value=p.stock??'';document.getElementById('productForm').scrollIntoView({behavior:'smooth'})};
+window.editProduct=async id=>{const {data:p,error}=await supabase.from('products').select('*').eq('id',id).single();if(error||!p){alert('دریافت محصول برای ویرایش ناموفق بود.');return}document.getElementById('editId').value=p.id;editingImageUrl=p.image_url||'';document.getElementById('pname').value=p.name;document.getElementById('pprice').value=p.price;document.getElementById('pcat').value=p.category||'سایر';document.getElementById('pdesc').value=p.description||'';document.getElementById('pdiscount').value=p.discount_price||'';document.getElementById('pcolor').value=p.color||'';document.getElementById('pstock').value=p.stock??'';document.getElementById('productForm').scrollIntoView({behavior:'smooth'})};
 window.deleteProduct=async id=>{if(!confirm('این محصول حذف شود؟'))return;const {error}=await supabase.from('products').delete().eq('id',id);if(error){alert('حذف ناموفق بود: '+error.message);return}await loadProducts();await loadAdminProducts()};
-window.resetForm=()=>{document.getElementById('productForm').reset();document.getElementById('editId').value=''};
+window.resetForm=()=>{document.getElementById('productForm').reset();document.getElementById('editId').value='';editingImageUrl=''};
 
 window.submitOrder=async e=>{
  e.preventDefault();if(!cart.length){alert('سبد خرید خالی است.');return}
@@ -214,14 +215,14 @@ window.submitOrder=async e=>{
   cart=[];try{localStorage.setItem('tiam_cart','[]')}catch(storageError){console.warn('cart storage:',storageError)}
   try{updateCount()}catch(uiError){console.warn('cart count:',uiError)}
   try{document.getElementById('checkoutForm').reset()}catch(uiError){console.warn('form reset:',uiError)}
-  showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\\nکد سفارش شما: '+savedOrderId+'\\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');
+  showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش شما: '+savedOrderId+'\\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');
   try{document.getElementById('cartItems').textContent='سفارش ثبت شد.';document.getElementById('cartTotal').textContent=''}catch(uiError){console.warn('cart display:',uiError)}
  }catch(err){
   console.error('TIAM_ORDER_ERROR',err);
   if(orderSaved){
    cart=[];try{localStorage.setItem('tiam_cart','[]')}catch(_e){}
    try{updateCount()}catch(_e){}
-   showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\\nکد سفارش شما: '+savedOrderId+'\\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');
+   showStatus('checkoutStatus','سفارش با موفقیت ثبت شد ❤️\nکد سفارش شما: '+savedOrderId+'\\nاین کد را برای پیگیری سفارش نزد خود نگه دارید.');
   }else{
    const detail=[err?.name,err?.message,err?.code,err?.details,err?.hint].filter(Boolean).join(' | ');
    showStatus('checkoutStatus','ثبت سفارش ناموفق بود: '+detail.slice(0,500));
