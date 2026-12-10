@@ -24,7 +24,7 @@ input,select,textarea{font:inherit;padding:12px;border:1px solid #e3d9dc;border-
 .empty{text-align:center;padding:45px;color:var(--muted);background:#fff;border-radius:16px}
 footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13px;line-height:2}
 .modal{display:none;position:fixed;inset:0;background:#100b10b8;z-index:5;align-items:center;justify-content:center;padding:15px}.box{background:#fffdfb;border-radius:18px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}.box h2{margin-top:0}.form{display:grid;gap:10px}.form input,.form textarea,.form select{width:100%}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.close{float:left;background:#eee}.hidden{display:none!important}.admin-list{display:grid;gap:10px}.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;background:#fff;border:1px solid #eee;border-radius:12px}.admin-item small{display:block;color:var(--muted);margin-top:5px}
-.notice{background:#fff5e3;border:1px solid #ead3a5;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin:12px 0}
+.sale-old{text-decoration:line-through;color:#998c91;font-size:12px}.heart{background:#fff;color:#a23b66;border:1px solid #f0d7e1}.product-meta{font-size:12px;color:#766d73;line-height:1.8}.review{border:1px solid #eee;border-radius:12px;padding:10px;margin:8px 0}.stars{color:#b78a36}.admin-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.admin-stat{background:#fff;border:1px solid #eadde2;border-radius:12px;padding:12px}.admin-stat b{display:block;font-size:20px;color:#9a712d}.notice{background:#fff5e3;border:1px solid #ead3a5;padding:12px;border-radius:12px;font-size:13px;line-height:1.8;margin:12px 0}
 .status{font-size:13px;line-height:1.8;margin:8px 0;color:#6c5260}.order-card{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;line-height:1.9}
 #checkoutStatus{white-space:pre-line}.tracking-box{background:#fff;border:1px solid #eadde2;border-radius:16px;padding:18px;margin:20px 0}.tracking-result{margin-top:14px}.tracking-actions{display:flex;gap:8px;flex-wrap:wrap}.tracking-actions button{flex:1}
 #tiamAiFab{position:fixed;left:18px;bottom:18px;z-index:8;border-radius:50px;box-shadow:0 6px 24px #24111b35}#tiamAiPanel{display:none;position:fixed;left:16px;bottom:82px;width:min(360px,calc(100vw - 32px));height: min(520px,70vh);background:#fff;border:1px solid #eadde2;border-radius:18px;box-shadow:0 10px 40px #24111b30;z-index:8;overflow:hidden}#tiamAiPanel.open{display:flex;flex-direction:column}#tiamAiHead{background:#211923;color:#fff;padding:14px;font-weight:bold}#tiamAiMessages{padding:12px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:9px}#tiamAiMessages .msg{padding:10px 12px;border-radius:12px;line-height:1.7;font-size:13px;max-width:90%;white-space:pre-wrap}#tiamAiMessages .bot{background:#f7edf1;align-self:flex-start}#tiamAiMessages .user{background:#f0e2c9;align-self:flex-end}#tiamAiForm{display:flex;gap:7px;padding:10px;border-top:1px solid #eee}#tiamAiInput{flex:1;min-width:0}#adminGate{display:none}
@@ -42,15 +42,16 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
   <h2 style="margin-top:0">پیگیری سفارش‌های من 📦</h2>
   <p class="status">برای دیدن سفارش، فقط کد سفارش را وارد کنید.</p>
   <form id="trackingForm" class="form" onsubmit="trackMyOrder(event)">
-   <input id="trackingOrderId" required placeholder="کد سفارش">
+   <input id="trackingOrderId" required placeholder="کد سفارش"><input id="trackingPhone" required type="tel" placeholder="شماره موبایل ثبت‌شده برای سفارش">
    <button class="primary" type="submit" id="trackOrderBtn">نمایش سفارش</button>
   </form>
   <div id="trackingStatus" class="status"></div>
   <div id="trackingResult" class="tracking-result"></div>
  </div>
 </section>
+<section class="wrap" id="featured"><h2>پیشنهادهای تیام ✨</h2><div id="featuredGrid" class="grid"></div></section>
 <main class="wrap" id="products">
- <div class="bar"><div><h2 style="margin:0">محصولات</h2><small style="color:#766d73">تازه‌ترین انتخاب‌ها برای شما</small></div><div class="filters"><input id="search" placeholder="جست‌وجوی محصول..." oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">همه دسته‌ها</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option><option>سایر</option></select></div></div>
+ <div class="bar"><div><h2 style="margin:0">محصولات</h2><small style="color:#766d73">تازه‌ترین انتخاب‌ها برای شما</small></div><div class="filters"><input id="search" placeholder="جست‌وجوی محصول..." oninput="renderProducts()"><select id="category" onchange="renderProducts()"><option value="">همه دسته‌ها</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option><option>سایر</option></select><select id="colorFilter" onchange="renderProducts()"><option value="">همه رنگ‌ها</option></select><select id="sortProducts" onchange="renderProducts()"><option value="new">جدیدترین</option><option value="low">ارزان‌ترین</option><option value="high">گران‌ترین</option></select><input id="minPrice" type="number" placeholder="حداقل قیمت" oninput="renderProducts()"><input id="maxPrice" type="number" placeholder="حداکثر قیمت" oninput="renderProducts()"><button class="pink" onclick="toggleFavorites()">فقط علاقه‌مندی‌ها</button></div></div>
  <div class="grid" id="productGrid"><div class="empty">در حال دریافت محصولات...</div></div>
 </main>
 <footer>اکسسوری تیام | برای پرسش و پیگیری سفارش از طریق کانال روبیکا با ما در ارتباط باشید.<br><a style="color:#e9c77f" href="https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE" target="_blank">ورود به کانال روبیکا</a></footer>
@@ -62,11 +63,11 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <div id="adminPane" class="hidden">
   <div class="notice">محصولات و سفارش‌ها در پایگاه داده ذخیره می‌شوند. برای ثبت محصول، نام، قیمت و در صورت تمایل عکس را وارد کنید.</div>
   <div class="row"><button class="pink" onclick="loadAdminProducts()">مدیریت محصولات</button><button class="pink" onclick="loadOrders()">مشاهده سفارش‌ها</button><button onclick="logout()">خروج مدیر</button></div>
-  <h3>افزودن / ویرایش محصول</h3>
+  <h3>آمار فروشگاه 📊</h3><div id="adminStats" class="notice">برای مشاهده آمار، سفارش‌ها را بارگذاری کنید.</div><div class="row"><button class="pink" onclick="loadCoupons()">مدیریت کدهای تخفیف</button><button class="pink" onclick="loadAdminReviews()">مدیریت نظرات</button></div><div id="adminCoupons" class="admin-list"></div><div id="adminReviews" class="admin-list"></div><h3>افزودن / ویرایش محصول</h3>
   <form class="form" id="productForm" onsubmit="saveProduct(event)">
    <input type="hidden" id="editId"><input id="pname" required placeholder="نام محصول">
-   <div class="row"><input id="pprice" required type="number" min="0" placeholder="قیمت به تومان"><select id="pcat"><option>سایر</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option></select></div>
-   <textarea id="pdesc" rows="2" placeholder="توضیحات کوتاه"></textarea><label>عکس محصول <input id="pimage" type="file" accept="image/*"></label>
+   <div class="row"><input id="pprice" required type="number" min="0" placeholder="قیمت به تومان"><input id="pdiscount" type="number" min="0" placeholder="قیمت با تخفیف (اختیاری)"><select id="pcat"><option>سایر</option><option>دستبند</option><option>گردنبند</option><option>انگشتر</option><option>گوشواره</option><option>ساعت</option></select></div>
+   <div class="row"><input id="pcolor" placeholder="رنگ محصول"><input id="pstock" type="number" min="0" placeholder="موجودی (۰ = نامحدود)"></div><textarea id="pdesc" rows="2" placeholder="توضیحات کوتاه"></textarea><label>عکس محصول <input id="pimage" type="file" accept="image/*"></label>
    <button class="primary" type="submit">ذخیره محصول</button><button class="pink" type="button" onclick="resetForm()">پاک کردن فرم</button>
   </form>
   <hr><h3>محصولات ثبت‌شده</h3><div id="adminProducts" class="admin-list"></div>
@@ -78,7 +79,7 @@ footer{text-align:center;padding:25px;background:#17131a;color:#eee;font-size:13
  <button class="close" onclick="hide('cartModal')">بستن ✕</button><h2>سبد خرید شما</h2><div id="cartItems"></div><div id="cartTotal" class="price"></div>
  <hr><h3>اطلاعات تحویل سفارش</h3>
  <form id="checkoutForm" class="form" onsubmit="submitOrder(event)">
-  <input id="customerName" required placeholder="نام و نام خانوادگی">
+  <div class="row"><input id="couponInput" placeholder="کد تخفیف"><button type="button" class="pink" onclick="applyCoupon()">اعمال کد</button></div><div id="couponStatus" class="status"></div><input id="customerName" required placeholder="نام و نام خانوادگی">
   <input id="customerPhone" required type="tel" placeholder="شماره موبایل">
   <input id="customerCity" required placeholder="شهر">
   <input id="customerAddress" required placeholder="آدرس کامل">
@@ -100,7 +101,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const RUBIKA='https://rubika.ir/joinc/FEEJAAHH0RXOKAUIZSRBQHWERFUZHDYE';
 const fmt=n=>Number(n||0).toLocaleString('fa-IR')+' تومان';
-let products=[], cart=JSON.parse(localStorage.getItem('tiam_cart')||'[]'), currentUser=null;
+let products=[], cart=JSON.parse(localStorage.getItem('tiam_cart')||'[]'), currentUser=null, favorites=JSON.parse(localStorage.getItem('tiam_favorites')||'[]'), favoritesOnly=false, activeCoupon=null;
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showStatus(id,msg){document.getElementById(id).textContent=msg}
