@@ -161,7 +161,7 @@ window.logout=async()=>{await supabase.auth.signOut();currentUser=null;document.
 window.loadAdminProducts=async()=>{
  const {data,error}=await supabase.from('products').select('*').order('created_at',{ascending:false});
  const el=document.getElementById('adminProducts');if(error){el.textContent='خطا در دریافت محصولات: '+error.message;return}
- el.innerHTML=(data||[]).length?data.map(p=>`<div class="admin-item"><div><b>${esc(p.name)}</b><small>${fmt(p.price)} | ${esc(p.category||'')}</small></div><div><button class="pink" onclick="editProduct('${p.id}')">ویرایش</button> <button onclick="deleteProduct('${p.id}')">حذف</button></div></div>`).join(''):'هنوز محصولی وجود ندارد.';
+ el.innerHTML=(data||[]).length?data.map(p=>`<div class="admin-item"><div><b>${esc(p.name)}</b><small>${fmt(p.discount_price||p.price)} | ${esc(p.category||'')} | رنگ: ${esc(p.color||'—')} | موجودی: ${Number(p.stock)>0?p.stock:'نامحدود'} ${Number(p.stock)>0&&Number(p.stock)<=3?'⚠️ موجودی کم':''}</small></div><div><button class="pink" onclick="editProduct('${p.id}')">ویرایش</button> <button onclick="deleteProduct('${p.id}')">حذف</button></div></div>`).join(''):'هنوز محصولی وجود ندارد.';
 };
 window.saveProduct=async e=>{
  e.preventDefault();const btn=document.querySelector('#productForm button[type="submit"]');btn.disabled=true;btn.textContent='در حال ذخیره...';
