@@ -120,11 +120,32 @@ function updateCount(){document.getElementById('cartCount').textContent=cart.red
 function hide(id){document.getElementById(id).style.display='none'}
 window.hide=hide;
 
+let productsRefreshBusy=false;
 async function loadProducts(){
- const {data,error}=await supabase.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
- if(error){document.getElementById('productGrid').innerHTML='<div class="empty">دریافت محصولات ناموفق بود: '+esc(error.message)+'</div>';return}
- products=data||[];populateColorFilter();renderProducts();renderFeatured();
+ if(productsRefreshBusy)return;
+ productsRefreshBusy=true;
+ try{
+  const {data,error}=await supabase.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
+  if(error){document.getElementById('productGrid').innerHTML='<div class="empty">دریافت محصولات ناموفق بود: '+esc(error.message)+'</div>';return}
+  products=data||[];populateColorFilter();renderProducts();renderFeatured();
+ }catch(error){
+  console.error('TIAM_PRODUCTS_LOAD_FAILED',error);
+  document.getElementById('productGrid').innerHTML='<div class="empty">اتصال به فروشگاه موقتاً برقرار نشد؛ دوباره تلاش می‌کنیم.</div>';
+ }finally{productsRefreshBusy=false}
 }
+// همگام‌سازی زنده: محصولی که از کانال وارد پایگاه داده شد، بدون بستن یا تازه‌سازی سایت نمایش داده می‌شود.
+const productsLiveChannel=supabase.channel('tiam-store-products-live')
+ .on('postgres_changes',{event:'*',schema:'public',table:'products'},payload=>{
+  console.info('TIAM_LIVE_PRODUCT_CHANGE',payload.eventType);
+  loadProducts();
+ })
+ .subscribe((status,error)=>{
+  console.info('TIAM_PRODUCTS_REALTIME_STATUS',status);
+  if(error)console.warn('TIAM_PRODUCTS_REALTIME_ERROR',error);
+ });
+// مسیر جایگزین در صورت قطع بودن WebSocket یا محدودیت شبکه موبایل.
+setInterval(()=>{if(document.visibilityState==='visible')loadProducts()},45000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadProducts()});
 function renderProducts(){
  const q=document.getElementById('search').value.trim().toLowerCase(),c=document.getElementById('category').value;
  const list=products.filter(p=>(!q||((p.name||'')+' '+(p.description||'')).toLowerCase().includes(q))&&(!c||p.category===c));
