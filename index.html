@@ -121,7 +121,7 @@ function hide(id){document.getElementById(id).style.display='none'}
 window.hide=hide;
 
 async function loadProducts(){
- const {data,error}=await supabase.from('products').select('*').eq('active',true).order('created_at',{ascending:false});
+ const {data,error}=await supabase.from('products').select('*').eq('is_active',true).order('created_at',{ascending:false});
  if(error){document.getElementById('productGrid').innerHTML='<div class="empty">دریافت محصولات ناموفق بود: '+esc(error.message)+'</div>';return}
  products=data||[];populateColorFilter();renderProducts();renderFeatured();
 }
